@@ -3,14 +3,14 @@ summary: Verify actionlint catches errors in invalid workflow fixtures
 execute: |
   export PATH="/snap/bin:$PATH"
   for file in ../test-data/invalid/*.yaml; do
-    if actionlint "$file" 2>/dev/null; then
+    if actionlint - < "$file" 2>/dev/null; then
       echo "Expected actionlint to fail on $file, but it succeeded." >&2
       exit 1
     fi
   done
 
   set +e
-  shellcheck_output="$(actionlint ../test-data/invalid/shellcheck-error.yaml 2>&1)"
+  shellcheck_output="$(actionlint - < ../test-data/invalid/shellcheck-error.yaml 2>&1)"
   shellcheck_status=$?
   set -e
   echo "$shellcheck_output"
