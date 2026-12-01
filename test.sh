@@ -29,4 +29,25 @@ for file in test-data/invalid/*.yaml; do
   echo "::endgroup::"
 done
 
+echo "::group::Verify actionlint uses bundled shellcheck"
+set +e
+shellcheck_output="$(actionlint test-data/invalid/shellcheck-error.yaml 2>&1)"
+shellcheck_status=$?
+set -e
+echo "$shellcheck_output"
+if [[ $shellcheck_status -eq 0 ]]; then
+  echo "Expected actionlint to fail with a shellcheck error, but it succeeded." >&2
+  exit 1
+fi
+if echo "$shellcheck_output" | grep -q 'Rule "shellcheck" was disabled'; then
+  echo "Expected shellcheck to be enabled, but actionlint reported it was disabled." >&2
+  exit 1
+fi
+if ! echo "$shellcheck_output" | grep -q '\[shellcheck\]' || ! echo "$shellcheck_output" | grep -q 'SC2086'; then
+  echo "Expected actionlint output to include a shellcheck diagnostic (SC2086)." >&2
+  exit 1
+fi
+echo "Verified actionlint successfully ran shellcheck."
+echo "::endgroup::"
+
 echo "All tests passed successfully."
