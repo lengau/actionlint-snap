@@ -1,4 +1,31 @@
 summary: Basic CLI smoke tests and workflow linting for actionlint
 
 execute: |
-  ./test.sh
+  export PATH="/snap/bin:$PATH"
+
+  actionlint --version
+  actionlint
+  actionlint test-data/valid/*.yaml
+
+  for file in test-data/invalid/*.yaml; do
+    if actionlint "$file" 2>/dev/null; then
+      echo "Expected actionlint to fail on $file, but it succeeded." >&2
+      exit 1
+    fi
+  done
+
+  set +e
+  shellcheck_output="$(actionlint test-data/invalid/shellcheck-error.yaml 2>&1)"
+  shellcheck_status=$?
+  set -e
+  echo "$shellcheck_output"
+  if [ "$shellcheck_status" -eq 0 ]; then
+    echo "Expected actionlint to fail with a shellcheck error, but it succeeded." >&2
+    exit 1
+  fi
+  if echo "$shellcheck_output" | grep -q 'Rule "shellcheck" was disabled'; then
+    echo "Expected shellcheck to be enabled, but actionlint reported it was disabled." >&2
+    exit 1
+  fi
+  echo "$shellcheck_output" | grep -q '\[shellcheck\]'
+  echo "$shellcheck_output" | grep -q 'SC2086'
