@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - 'edge*'
+      - edge
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,30 +20,19 @@ permissions:
 jobs:
   update:
     name: Force a cache sync
-    if: startsWith(github.ref_name, 'edge') || github.event_name == 'schedule'
+    if: github.ref_name == 'edge' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'schedule' && 'edge' || github.ref_name }}
+          ref: edge
       - name: Update
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          date -I > last-refresh.txt
+          git add last-refresh.txt
           git config --global user.name "Workflow[bot]"
           git config --global user.email "lulz@github.com"
-          if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
-            BRANCHES=$(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/edge*' | sed 's|^origin/||')
-          else
-            BRANCHES="${GITHUB_REF_NAME}"
-          fi
-          for branch in $BRANCHES; do
-            git checkout -B "$branch" "origin/$branch"
-            date -I > last-refresh.txt
-            git add last-refresh.txt
-            if ! git diff --cached --quiet; then
-              git commit -m 'chore: refresh'
-              git push origin "HEAD:$branch"
-            fi
-          done
+          git diff --cached --quiet || (git commit -m 'chore: refresh' && git push origin HEAD:edge)
