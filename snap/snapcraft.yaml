@@ -59,6 +59,7 @@ parts:
     override-build: |
       uv venv $CRAFT_PART_INSTALL
       uv pip install pyflakes
+      sed -i '1s|^#!.*|#!/usr/bin/env python3|' $CRAFT_PART_INSTALL/bin/pyflakes
   actionlint:
     plugin: go
     source: https://github.com/rhysd/actionlint.git
