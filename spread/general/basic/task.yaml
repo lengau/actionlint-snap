@@ -1,0 +1,8 @@
+summary: Basic CLI smoke tests and repo workflow linting for actionlint
+
+execute: |
+  export PATH="/snap/bin:$PATH"
+  actionlint --version
+  for file in "$PROJECT_PATH"/.github/workflows/*.yaml; do
+    actionlint - < "$file"
+  done

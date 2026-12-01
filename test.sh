@@ -15,11 +15,11 @@ echo "::group::Lint repo workflows"
 actionlint
 echo "::endgroup::"
 
-echo "::group::Lint valid workflows in test-data/valid"
-actionlint test-data/valid/*.yaml
+echo "::group::Lint valid workflows in spread/general/test-data/valid"
+actionlint spread/general/test-data/valid/*.yaml
 echo "::endgroup::"
 
-for file in test-data/invalid/*.yaml; do
+for file in spread/general/test-data/invalid/*.yaml; do
   echo "::group::Check invalid workflow fails: $file"
   if actionlint "$file" 2>/dev/null; then
     echo "Expected actionlint to fail on $file, but it succeeded." >&2
@@ -31,7 +31,7 @@ done
 
 echo "::group::Verify actionlint uses bundled shellcheck"
 set +e
-shellcheck_output="$(actionlint test-data/invalid/shellcheck-error.yaml 2>&1)"
+shellcheck_output="$(actionlint spread/general/test-data/invalid/shellcheck-error.yaml 2>&1)"
 shellcheck_status=$?
 set -e
 echo "$shellcheck_output"

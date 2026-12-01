@@ -1,0 +1,7 @@
+summary: Verify actionlint passes all valid workflow fixtures
+
+execute: |
+  export PATH="/snap/bin:$PATH"
+  for file in ../test-data/valid/*.yaml; do
+    actionlint - < "$file"
+  done

@@ -1,0 +1,23 @@
+backends:
+  craft:
+    type: craft
+    systems:
+      - ubuntu-22.04
+      - ubuntu-24.04
+      - ubuntu-26.04
+    environment:
+      CI: "$(HOST: echo ${CI:-})"
+
+suites:
+  spread/general/:
+    summary: General integration tests for actionlint
+    prepare: |
+      snap install "$CRAFT_ARTIFACT" --dangerous
+      snap connect actionlint:removable-media || true
+    restore: |
+      snap remove actionlint --purge --terminate
+
+exclude:
+  - .git
+
+kill-timeout: 1h
