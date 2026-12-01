@@ -31,8 +31,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          date -I > last-refresh.txt
-          git add last-refresh.txt
           git config --global user.name "Workflow[bot]"
           git config --global user.email "lulz@github.com"
-          git diff --cached --quiet || (git commit -m 'chore: refresh' && git push)
+          if [[ "${GITHUB_EVENT_NAME}" == "schedule" ]]; then
+            BRANCHES=$(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/edge*' | sed 's|^origin/||')
+          else
+            BRANCHES="${GITHUB_REF_NAME}"
+          fi
+          for branch in $BRANCHES; do
+            git checkout -B "$branch" "origin/$branch"
+            date -I > last-refresh.txt
+            git add last-refresh.txt
+            if ! git diff --cached --quiet; then
+              git commit -m 'chore: refresh'
+              git push origin "HEAD:$branch"
+            fi
+          done
