@@ -19,5 +19,7 @@ jobs:
 
       - name: 🧪 Build and test snap on arm64
         uses: canonical/craft-actions/snapcraft/pack@v1
+        env:
+          CI: "1"
         with:
           test: true
