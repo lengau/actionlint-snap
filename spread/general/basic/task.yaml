@@ -1,0 +1,4 @@
+summary: Basic CLI smoke tests and workflow linting for actionlint
+
+execute: |
+  ./test.sh
