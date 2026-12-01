@@ -50,4 +50,25 @@ fi
 echo "Verified actionlint successfully ran shellcheck."
 echo "::endgroup::"
 
+echo "::group::Verify actionlint uses bundled pyflakes"
+set +e
+pyflakes_output="$(actionlint test-data/invalid/pyflakes-error.yaml 2>&1)"
+pyflakes_status=$?
+set -e
+echo "$pyflakes_output"
+if [[ $pyflakes_status -eq 0 ]]; then
+  echo "Expected actionlint to fail with a pyflakes error, but it succeeded." >&2
+  exit 1
+fi
+if echo "$pyflakes_output" | grep -qE 'Rule "pyflakes" was disabled|did not run successfully'; then
+  echo "Expected pyflakes to be enabled and runnable, but actionlint failed to run it." >&2
+  exit 1
+fi
+if ! echo "$pyflakes_output" | grep -q '\[pyflakes\]'; then
+  echo "Expected actionlint output to include a pyflakes diagnostic." >&2
+  exit 1
+fi
+echo "Verified actionlint successfully ran pyflakes."
+echo "::endgroup::"
+
 echo "All tests passed successfully."
