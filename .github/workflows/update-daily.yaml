@@ -20,11 +20,13 @@ permissions:
 jobs:
   update:
     name: Force a cache sync
+    if: github.ref_name == 'edge' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          ref: edge
       - name: Update
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -33,5 +35,4 @@ jobs:
           git add last-refresh.txt
           git config --global user.name "Workflow[bot]"
           git config --global user.email "lulz@github.com"
-          git commit -m 'chore: refresh'
-          git push
+          git diff --cached --quiet || (git commit -m 'chore: refresh' && git push origin HEAD:edge)
